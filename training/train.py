@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import multiprocessing
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -48,7 +49,7 @@ def trace_features(trace: dict) -> list[list[float]]:
 
 
 def features(traces: list[dict]) -> list[np.ndarray]:
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn")) as pool:
         return [np.array(x) for x in pool.map(trace_features, traces, chunksize=32)]
 
 

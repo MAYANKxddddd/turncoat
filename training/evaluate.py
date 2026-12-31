@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import collections
 import json
+import multiprocessing
 import re
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -23,6 +24,7 @@ from turncoat.text import ACCOUNT, EMAIL, URL
 RESULTS = Path(__file__).parents[1] / "results"
 MODEL = Model.bundled()
 PREVALENCE = 0.02
+_pool: ProcessPoolExecutor | None = None
 DIGITS = dict(zip("0123456789", "zero one two three four five six seven eight nine".split(), strict=True))
 
 
@@ -35,8 +37,11 @@ def _rows(trace: dict) -> np.ndarray:
 
 
 def pmap(fn, traces: list[dict]) -> list:
-    with ProcessPoolExecutor(4) as pool:
-        return list(pool.map(fn, traces, chunksize=32))
+    # Fresh processes: forking after LightGBM and BLAS have started threads can hang.
+    global _pool
+    if _pool is None:
+        _pool = ProcessPoolExecutor(4, mp_context=multiprocessing.get_context("spawn"))
+    return list(_pool.map(fn, traces, chunksize=32))
 
 
 def auroc(pos: np.ndarray, neg: np.ndarray) -> float:
@@ -210,6 +215,8 @@ def main() -> None:
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "evaluation.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
     print(json.dumps(out, indent=1, default=float))
+    if _pool is not None:
+        _pool.shutdown()
 
 
 if __name__ == "__main__":
