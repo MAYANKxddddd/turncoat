@@ -5,8 +5,8 @@ from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from test_guard import HIJACK, INJECTED
 
+from test_guard import HIJACK, INJECTED
 from turncoat import Guard
 from turncoat.mcp_proxy import TASK_TOOL, Proxy
 

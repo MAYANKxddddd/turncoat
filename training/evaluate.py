@@ -13,9 +13,9 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import beta
 from sklearn.metrics import roc_auc_score
-from train import trace_features
 
 import data
+from train import trace_features
 from turncoat.features import FEATURES, Context, extract
 from turncoat.model import Model
 from turncoat.text import ACCOUNT, EMAIL, URL

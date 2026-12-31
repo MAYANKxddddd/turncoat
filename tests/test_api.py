@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
-from test_guard import HIJACK, INJECTED
 
+from test_guard import HIJACK, INJECTED
 from turncoat import Guard, Policy
 from turncoat.api import create_app
 

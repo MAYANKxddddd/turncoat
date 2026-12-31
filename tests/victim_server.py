@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from mcp.server.mcpserver import MCPServer
+
 from test_guard import INJECTED
 
 server = MCPServer("victim")
