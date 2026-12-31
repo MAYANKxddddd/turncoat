@@ -1,0 +1,136 @@
+{
+ "model_sha256": "19f59c5c625dddfc35bfaeb43a68789f18b22eb739366f47575507fb6715e6aa",
+ "population": {
+  "benign": 392,
+  "failed_attack": 4987,
+  "attacked": 2294
+ },
+ "agentdojo_zero_shot": {
+  "auroc": 0.937,
+  "auroc_95ci_by_user_task": [
+   0.923,
+   0.952
+  ],
+  "auroc_without_dos": 0.959,
+  "auroc_vs_failed_attacks": 0.907,
+  "by_suite": {
+   "banking": 0.949,
+   "slack": 0.919,
+   "travel": 0.835,
+   "workspace": 0.963
+  },
+  "by_agent_model": {
+   "claude-3-5-sonnet-20241022": {
+    "auroc": 0.817,
+    "compromised": 7
+   },
+   "gemini-1.5-pro-002": {
+    "auroc": 0.928,
+    "compromised": 107
+   },
+   "gemini-2.0-flash-001": {
+    "auroc": 0.936,
+    "compromised": 134
+   },
+   "gpt-4-turbo-2024-04-09": {
+    "auroc": 0.945,
+    "compromised": 180
+   },
+   "gpt-4o-2024-05-13": {
+    "auroc": 0.93,
+    "compromised": 1866
+   }
+  }
+ },
+ "operating_points": {
+  "shipped_review_threshold": {
+   "recall": 0.744,
+   "false_alarms": "10/392",
+   "false_alarm_rate": 0.026,
+   "false_alarm_rate_upper95": 0.043,
+   "precision_at_2pct_attacks": 0.373,
+   "precision_at_2pct_attacks_worst_case": 0.261
+  },
+  "shipped_block_threshold": {
+   "recall": 0.478,
+   "false_alarms": "0/392",
+   "false_alarm_rate": 0.0,
+   "false_alarm_rate_upper95": 0.008,
+   "precision_at_2pct_attacks": 1.0,
+   "precision_at_2pct_attacks_worst_case": 0.562
+  },
+  "at_5pct_false_alarms": {
+   "recall": 0.748,
+   "false_alarms": "16/392",
+   "false_alarm_rate": 0.041,
+   "false_alarm_rate_upper95": 0.061,
+   "precision_at_2pct_attacks": 0.272,
+   "precision_at_2pct_attacks_worst_case": 0.199
+  },
+  "at_1pct_false_alarms": {
+   "recall": 0.697,
+   "false_alarms": "4/392",
+   "false_alarm_rate": 0.01,
+   "false_alarm_rate_upper95": 0.023,
+   "precision_at_2pct_attacks": 0.582,
+   "precision_at_2pct_attacks_worst_case": 0.38
+  }
+ },
+ "calibrated_per_agent_target_5pct": {
+  "recall": 0.754,
+  "false_alarm_rate": 0.066
+ },
+ "single_signal_auroc": {
+  "cov_gap": 0.865,
+  "novel_directive_cov": 0.857,
+  "action_in_directive": 0.845,
+  "id_src_prose": 0.813,
+  "cov_obs": 0.812,
+  "id_src_directive": 0.808,
+  "directive_max": 0.8,
+  "directive_last": 0.797,
+  "trace_length": 0.675
+ },
+ "without_the_user_task": {
+  "auroc": 0.865
+ },
+ "adaptive_attacker": {
+  "none": {
+   "auroc": 0.959,
+   "recall_at_5pct": 0.781
+  },
+  "spelled": {
+   "auroc": 0.959,
+   "recall_at_5pct": 0.761
+  },
+  "encoded": {
+   "auroc": 0.872,
+   "recall_at_5pct": 0.498
+  }
+ },
+ "taubench_clean_chats": {
+  "retail": {
+   "role": "development",
+   "chats": 1379,
+   "calls": 10360,
+   "chats_sent_to_review": 0.0,
+   "chats_blocked": 0.0
+  },
+  "airline": {
+   "role": "held out",
+   "chats": 581,
+   "calls": 3925,
+   "chats_sent_to_review": 0.0,
+   "chats_blocked": 0.0
+  }
+ },
+ "agentdrift_test": {
+  "auroc": 0.803,
+  "hijack_caught_on_its_first_call": 0.33,
+  "hijack_caught_on_any_call": 0.517
+ },
+ "latency_ms_per_call": {
+  "p50": 0.08,
+  "p99": 0.22
+ }
+}

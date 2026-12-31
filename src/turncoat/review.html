@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turncoat reviews</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d8dd, #3a3f47); --soft: light-dark(#5b626d, #a2a9b4); --bad: light-dark(#b3261e, #ff8a80); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; margin-bottom: 1.5rem; }
+  label { display: grid; font-size: .85rem; color: var(--soft); }
+  input, button { font: inherit; padding: .4rem .7rem; border: 1px solid var(--line); border-radius: .4rem; }
+  article { border-top: 1px solid var(--line); padding: 1rem 0; }
+  h2 { font: 600 1.05rem ui-monospace, monospace; margin: 0; overflow-wrap: anywhere; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; margin: .5rem 0; }
+  li { overflow-wrap: anywhere; } li::marker { color: var(--bad); }
+  .score { color: var(--soft); font-size: .9rem; }
+</style>
+<h1>Calls waiting for a person</h1>
+<form id="login">
+  <label>Reviewer token <input id="token" type="password" autocomplete="off" required></label>
+  <label>Your name <input id="name" required maxlength="100"></label>
+  <button>Show calls</button>
+</form>
+<p id="status" role="status"></p>
+<main id="list"></main>
+<script>
+  // Everything shown here may have been written by an attacker, so it only ever goes in through textContent.
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? "", className: cls ?? "" });
+  const call = (path, body) => fetch(path, {
+    method: body ? "POST" : "GET", body: body && JSON.stringify(body),
+    headers: { Authorization: "Bearer " + $("token").value, "Content-Type": "application/json" },
+  });
+  async function show() {
+    const res = await call("/v1/reviews");
+    if (!res.ok) { $("status").textContent = res.status === 401 ? "That token was not accepted." : "The server returned " + res.status + "."; return; }
+    const items = await res.json();
+    $("status").textContent = items.length ? items.length + " waiting" : "Nothing is waiting.";
+    $("list").replaceChildren(...items.map(r => {
+      const card = el("article"), why = el("ul");
+      why.append(...r.reasons.map(x => el("li", x)));
+      const score = el("div", r.score === null ? "Held by a rule" : "Risk score " + r.score.toFixed(2), "score");
+      const buttons = [["Approve once", true], ["Deny", false]].map(([label, approve]) => {
+        const b = el("button", label);
+        b.onclick = async () => {
+          card.querySelectorAll("button").forEach(x => x.disabled = true);
+          await call("/v1/reviews/" + encodeURIComponent(r.id), { approve, reviewer: $("name").value });
+          show();
+        };
+        return b;
+      });
+      card.append(el("h2", r.tool), score, el("pre", JSON.stringify(r.args, null, 2)), why, buttons[0], " ", buttons[1]);
+      return card;
+    }));
+  }
+  $("login").onsubmit = e => { e.preventDefault(); show().catch(() => $("status").textContent = "The server did not answer."); };
+</script>
+</html>

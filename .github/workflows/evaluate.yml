@@ -1,0 +1,31 @@
+name: evaluate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [src/turncoat/features.py, src/turncoat/text.py, src/turncoat/model.json, "training/**"]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TURNCOAT_DATA: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[train]"
+      - run: training/fetch.sh
+      - run: python training/evaluate.py
+      - name: The published results must match
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          old = json.loads(subprocess.check_output(["git", "show", "HEAD:results/evaluation.json"]))
+          new = json.load(open("results/evaluation.json"))
+          for r in (old, new):
+              r.pop("latency_ms_per_call")  # depends on the machine
+          assert old == new, "results differ from the committed file"
+          PY

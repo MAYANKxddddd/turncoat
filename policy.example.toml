@@ -1,0 +1,12 @@
+# Every key is optional. An unknown key is an error, so a typo cannot silently switch a rule off.
+
+# Risk score at which a call waits for a person, and at which it is refused. Defaults come with the model.
+# review = 0.66
+# block = 0.90
+
+review_tools = ["deploy_*", "delete_*"] # always ask a person
+deny_tools = ["admin_*"]                # never run
+allow_tools = ["get_current_time"]      # skip the score; secrets and canaries are still checked
+
+# Fake values planted in your documents or database. Any call that contains one is refused.
+canaries = ["ACCT-CANARY-90417"]
