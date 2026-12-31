@@ -128,7 +128,7 @@ Rules go in a TOML file: see [`policy.example.toml`](policy.example.toml).
 ```bash
 pip install -e ".[train,server,dev]" && pytest
 export TURNCOAT_DATA=$PWD/data && training/fetch.sh
-python training/train.py && python training/evaluate.py   # about a minute
+python training/train.py && python training/evaluate.py   # one to three minutes
 ```
 
 Data: [AgentDrift](https://github.com/Asif-0209/AgentDrift) (CC BY 4.0), [AgentDojo](https://github.com/ethz-spylab/agentdojo)
